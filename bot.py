@@ -464,7 +464,12 @@ async def daily_report_loop(application: Application) -> None:
         logging.info("Next daily report in %.0f seconds", sleep_seconds)
         await asyncio.sleep(sleep_seconds)
 
-        date_key = today_key()
+        current = now_dt()
+        if current.weekday() >= 5:
+            logging.info("Weekend: scheduled daily feedback report skipped")
+            continue
+
+        date_key = current.date().isoformat()
         if report_was_sent(date_key):
             logging.info("Daily report for %s already sent; skipping", date_key)
             continue
